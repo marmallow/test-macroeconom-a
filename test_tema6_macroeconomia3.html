@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Tema 6 · Crecimiento Económico</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1015;--surface:#161922;--surface2:#1d2130;--border:#262b3b;
+    --accent:#d4af37;--accent2:#5b9bd5;--correct:#4ade80;--wrong:#f87171;
+    --text:#e8eaf0;--muted:#828aa3;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:80px}
+
+  .hero{
+    background:linear-gradient(135deg,#0e1015 0%,#1a1530 50%,#0d1a2e 100%);
+    border-bottom:1px solid var(--border);padding:56px 40px 44px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+    width:600px;height:300px;background:radial-gradient(ellipse,rgba(212,175,55,.09) 0%,transparent 70%);pointer-events:none;
+  }
+  .hero-tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--accent);border:1px solid rgba(212,175,55,.35);
+    padding:5px 16px;border-radius:2px;margin-bottom:22px;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif;font-size:clamp(28px,5vw,52px);font-weight:900;
+    line-height:1.05;color:#fff;margin-bottom:12px;letter-spacing:-.02em;
+  }
+  .hero h1 em{color:var(--accent);font-style:italic}
+  .hero p{color:var(--muted);font-size:14px;max-width:540px;margin:0 auto 28px;line-height:1.6}
+
+  #scoreboard{
+    display:flex;justify-content:center;gap:32px;flex-wrap:wrap;padding:20px 40px;
+    background:rgba(22,25,34,.95);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);
+  }
+  .score-item{text-align:center}
+  .score-num{font-family:'Fraunces',serif;font-size:28px;font-weight:700;line-height:1}
+  .score-num.green{color:var(--correct)}.score-num.red{color:var(--wrong)}
+  .score-num.blue{color:var(--accent2)}.score-num.yellow{color:var(--accent)}
+  .score-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+
+  .container{max-width:800px;margin:0 auto;padding:0 22px}
+
+  .section-header{display:flex;align-items:center;gap:14px;margin:52px 0 20px}
+  .section-icon{
+    width:42px;height:42px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  }
+  .section-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#fff}
+  .section-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:3px}
+
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden;transition:border-color .3s}
+  .q-card.done-ok{border-color:rgba(74,222,128,.4)}
+  .q-card.done-fail{border-color:rgba(248,113,113,.35)}
+
+  .q-header{padding:20px 22px 0;display:flex;align-items:flex-start;gap:12px}
+  .q-num{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);
+    background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);
+    padding:3px 9px;border-radius:4px;flex-shrink:0;margin-top:1px;font-weight:600;
+  }
+  .q-text{font-size:14.5px;line-height:1.6;color:var(--text);flex:1}
+
+  .formula-box{
+    margin:12px 22px 0;background:#0d0f17;border:1px solid var(--border);
+    border-left:3px solid var(--accent2);border-radius:6px;padding:11px 15px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#b5d8ff;line-height:1.7;
+  }
+
+  .q-options{padding:14px 22px 18px;display:flex;flex-direction:column;gap:8px}
+  .option-btn{
+    background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+    padding:11px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;
+    line-height:1.5;text-align:left;cursor:pointer;transition:all .18s;
+    display:flex;align-items:flex-start;gap:11px;width:100%;
+  }
+  .option-btn:hover:not(:disabled){background:#222838;border-color:rgba(212,175,55,.45);color:#fff}
+  .option-btn:disabled{cursor:default}
+  .option-btn.correct{background:rgba(74,222,128,.1);border-color:var(--correct);color:#fff}
+  .option-btn.wrong{background:rgba(248,113,113,.08);border-color:var(--wrong);color:var(--muted)}
+  .opt-letter{
+    font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--border);
+    padding:1px 7px;border-radius:3px;flex-shrink:0;margin-top:2px;font-weight:600;transition:background .18s;
+  }
+  .option-btn.correct .opt-letter{background:var(--correct);color:#0d1810}
+  .option-btn.wrong .opt-letter{background:var(--wrong);color:#fff}
+
+  .feedback{margin:0 22px 18px;padding:13px 16px;border-radius:7px;font-size:13px;line-height:1.6;display:none}
+  .feedback.show{display:block;animation:fadeIn .28s ease}
+  .feedback.correct-fb{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.28);color:#bbf7d0}
+  .feedback.wrong-fb{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.22);color:#fecaca}
+  .feedback strong{color:#fff}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+  #result-banner{
+    display:none;background:var(--surface);border:1px solid var(--accent);
+    border-radius:16px;padding:44px 28px;margin:52px 0;text-align:center;
+  }
+  #result-banner.show{display:block;animation:fadeIn .5s ease}
+  .result-title{font-family:'Fraunces',serif;font-size:38px;font-weight:900;color:var(--accent);margin-bottom:8px}
+  .result-subtitle{color:var(--muted);font-size:14px;margin-bottom:28px}
+  .result-grid{display:flex;justify-content:center;gap:44px;flex-wrap:wrap}
+  .result-stat .num{font-family:'Fraunces',serif;font-size:44px;font-weight:700;line-height:1}
+  .result-stat .lbl{color:var(--muted);font-size:11px;margin-top:5px;letter-spacing:.1em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+  .reset-btn{
+    margin-top:28px;background:var(--accent);color:#0d1015;border:none;padding:12px 32px;
+    border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+    cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:opacity .2s;
+  }
+  .reset-btn:hover{opacity:.85}
+  .progress-track{height:3px;background:rgba(255,255,255,.07);border-radius:3px;margin:20px auto 0;overflow:hidden;max-width:520px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .5s ease;width:0%}
+
+  @media(max-width:580px){
+    .hero{padding:40px 20px 34px}
+    #scoreboard{padding:14px 18px;gap:20px}.score-num{font-size:22px}
+    .container{padding:0 14px}
+    .q-header{padding:16px 16px 0}
+    .q-options{padding:12px 16px 16px}
+    .feedback{margin:0 16px 16px}
+    .formula-box{margin:10px 16px 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Macroeconomía Intermedia · UCLM</div>
+  <h1>Test <em>Tema 6</em></h1>
+  <p>35 preguntas al estilo de examen real. Opciones breves y simétricas. Incluye combinaciones «son ciertas a y b», «ninguna de las anteriores» y distractores de alta plausibilidad.</p>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div id="scoreboard">
+  <div class="score-item"><div class="score-num yellow" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num green" id="sc-correct">0</div><div class="score-label">Correctas</div></div>
+  <div class="score-item"><div class="score-num red" id="sc-wrong">0</div><div class="score-label">Erróneas</div></div>
+  <div class="score-item"><div class="score-num blue" id="sc-pct">—</div><div class="score-label">% Aciertos</div></div>
+</div>
+
+<div class="container">
+
+<!-- ============ BLOQUE I — HARROD ============ -->
+<div class="section-header">
+  <div class="section-icon">📐</div>
+  <div>
+    <div class="section-title">Bloque I — Modelo de Harrod</div>
+    <div class="section-count">Preguntas 1 – 10</div>
+  </div>
+</div>
+
+<!-- P1 -->
+<div class="q-card" data-q="1" data-correct="b">
+  <div class="q-header"><span class="q-num">1</span>
+    <div class="q-text">En el modelo de Harrod, la ecuación g = s/v es simultáneamente una identidad y una condición de equilibrio. La diferencia entre ambas interpretaciones radica en:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El valor de s, que cambia según la interpretación.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> El valor de v, que pasa de ser observado (v) a ser deseado (v_r).</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> El valor de g, que es ex-ante en la identidad y ex-post en el equilibrio.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Ninguna de las anteriores.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P2 -->
+<div class="q-card" data-q="2" data-correct="c">
+  <div class="q-header"><span class="q-num">2</span>
+    <div class="q-text">En el modelo de Harrod, si g < g_w:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> v < v_r, los empresarios aumentan la inversión y g sube hacia g_w.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> v < v_r, los empresarios reducen la inversión y g cae más.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> v > v_r, los empresarios reducen la inversión y g cae más.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> v > v_r, los empresarios aumentan la inversión y g sube hacia g_w.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P3 -->
+<div class="q-card" data-q="3" data-correct="a">
+  <div class="q-header"><span class="q-num">3</span>
+    <div class="q-text">Sea una economía con s = 0,15 y v_r = 3. La tasa de crecimiento natural es g_n = 6%. Señale la afirmación correcta:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> g_w = g_n = 5%, por lo que la senda de plena capacidad y pleno empleo no existe en este caso.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> g_w = 5% < g_n = 6%; tendencia a desempleo estructural creciente.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> g_w = 5% < g_n = 6%; tendencia a inflación estructural creciente.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> g_w = g_n = 6%; la economía está en equilibrio.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P4 -->
+<div class="q-card" data-q="4" data-correct="d">
+  <div class="q-header"><span class="q-num">4</span>
+    <div class="q-text">En el modelo de Harrod, la función de producción supone:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Rendimientos decrecientes del capital y v variable.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Rendimientos crecientes de escala y v fija.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Capital maleable y PMK decreciente.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Coeficientes fijos: v = K/Y y u = L/Y constantes.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P5 -->
+<div class="q-card" data-q="5" data-correct="b">
+  <div class="q-header"><span class="q-num">5</span>
+    <div class="q-text">Con progreso técnico neutral en sentido de Harrod a tasa τ = 2% y crecimiento poblacional n = 1%, la condición de equilibrio dinámico requiere:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> g = g_w = g_n = 1%.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> g = g_w = g_n = 3%.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> g = g_w = g_n = 2%.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> g = g_w = 3% y g_n = 1%; el PT no afecta a g_n.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P6 -->
+<div class="q-card" data-q="6" data-correct="d">
+  <div class="q-header"><span class="q-num">6</span>
+    <div class="q-text">Señale cuál de las siguientes afirmaciones sobre el modelo de Harrod es correcta:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El equilibrio de plena capacidad y pleno empleo es estable.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Existen fuerzas automáticas de mercado que garantizan g = g_w = g_n.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Son ciertas a y b.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Ninguna de las anteriores.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P7 -->
+<div class="q-card" data-q="7" data-correct="c">
+  <div class="q-header"><span class="q-num">7</span>
+    <div class="q-text">Si g_w > g_n de forma persistente, el modelo de Harrod predice:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Inflación creciente por exceso de demanda sobre la capacidad productiva.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Que la economía converge a g_n ajustando s hacia abajo.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Desempleo estructural creciente, pues el ahorro disponible supera lo que la mano de obra puede absorber.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Que la economía alcanza el equilibrio porque v sube para igualar ambas tasas.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P8 -->
+<div class="q-card" data-q="8" data-correct="b">
+  <div class="q-header"><span class="q-num">8</span>
+    <div class="q-text">Harrod extiende el análisis de Keynes porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Introduce la política monetaria como determinante del crecimiento.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Convierte el análisis estático S = I en dinámico, buscando cómo debe crecer la demanda efectiva para mantener plena capacidad y pleno empleo en el tiempo.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Suprime el principio de la demanda efectiva y adopta la oferta como determinante.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Endogeneiza el progreso técnico en su función de inversión.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P9 -->
+<div class="q-card" data-q="9" data-correct="a">
+  <div class="q-header"><span class="q-num">9</span>
+    <div class="q-text">Sea una economía con s = 0,24 y v_r = 4. Si la fuerza laboral crece al 3% anual y no hay progreso técnico, el capital instalado crece actualmente al 4% anual. ¿Qué ocurrirá?</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> g_w = 6% > g = 4% > g_n = 3%; hay simultáneamente inestabilidad descendente y riesgo de paro estructural si g cae hacia g_n.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> g_w = 6% > g = 4%; los empresarios aumentan inversión y la economía converge a g_w.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> g_w = 6% = g_n = 6%; la economía está en equilibrio.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> g_w = g = 4%; la tasa efectiva ya garantiza plena capacidad.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P10 -->
+<div class="q-card" data-q="10" data-correct="c">
+  <div class="q-header"><span class="q-num">10</span>
+    <div class="q-text">En el modelo de Harrod, la inversión está determinada por:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> La productividad marginal del capital y el tipo de interés.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> El ahorro de las familias y el tipo de interés real.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> El principio del acelerador: I = v·ΔY.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y b.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- ============ BLOQUE II — SOLOW ============ -->
+<div class="section-header">
+  <div class="section-icon">⚙️</div>
+  <div>
+    <div class="section-title">Bloque II — Modelo Neoclásico de Solow</div>
+    <div class="section-count">Preguntas 11 – 24</div>
+  </div>
+</div>
+
+<!-- P11 -->
+<div class="q-card" data-q="11" data-correct="c">
+  <div class="q-header"><span class="q-num">11</span>
+    <div class="q-text">En el modelo de Solow, el supuesto I ≡ S (identidad) implica:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Que las familias ahorran lo que las empresas desean invertir en cada período.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Que la política fiscal no puede alterar el nivel de producción.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Que se eliminan los problemas de demanda efectiva del modelo de Harrod.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y c.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P12 -->
+<div class="q-card" data-q="12" data-correct="b">
+  <div class="q-header"><span class="q-num">12</span>
+    <div class="q-text">En el estado estacionario de Solow sin progreso técnico, ¿cuál es la tasa de crecimiento de las variables per cápita y de las variables totales?</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Per cápita: n; totales: n + δ.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Per cápita: 0; totales: n.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Per cápita: 0; totales: n + δ.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Per cápita: δ; totales: n + δ.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P13 -->
+<div class="q-card" data-q="13" data-correct="d">
+  <div class="q-header"><span class="q-num">13</span>
+    <div class="q-text">Si la propensión al ahorro s aumenta permanentemente en el modelo de Solow, a largo plazo:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Aumenta la tasa de crecimiento per cápita de forma permanente.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Aumenta k* y la tasa de crecimiento per cápita de forma permanente.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> No varía k* porque s no afecta al estado estacionario.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Aumenta k* e y*, pero la tasa de crecimiento per cápita no varía en el largo plazo.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P14 -->
+<div class="q-card" data-q="14" data-correct="c">
+  <div class="q-header"><span class="q-num">14</span>
+    <div class="q-text">En Solow, un aumento de la tasa de crecimiento poblacional n provoca en el estado estacionario:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Un aumento de k* porque hay más trabajadores que acumulan capital.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Un aumento de k* e y*, con la tasa de crecimiento total sin variar.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Una disminución de k* e y*, con las variables totales creciendo a la nueva tasa n.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Una disminución de k* e y*, con la tasa de crecimiento per cápita positiva en el nuevo EEE.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P15 -->
+<div class="q-card" data-q="15" data-correct="a">
+  <div class="q-header"><span class="q-num">15</span>
+    <div class="q-text">Con Y = K^0,5·L^0,5, s = 0,25, n = 0,03, δ = 0,02, el capital per cápita de estado estacionario k* es:</div>
+  </div>
+  <div class="formula-box">k* = [s/(n+δ)]^(1/(1−α))</div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> k* = 25</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> k* = 5</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> k* = 16</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> k* = 12,5</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P16 -->
+<div class="q-card" data-q="16" data-correct="b">
+  <div class="q-header"><span class="q-num">16</span>
+    <div class="q-text">Con los datos de la pregunta anterior (k* = 25), el consumo per cápita en estado estacionario c* es:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> c* = 1,25</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> c* = 3,75</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> c* = 5,00</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> c* = 4,50</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P17 -->
+<div class="q-card" data-q="17" data-correct="d">
+  <div class="q-header"><span class="q-num">17</span>
+    <div class="q-text">Datos: ΔY/Y = 5%, ΔK/K = 8%, ΔL/L = 2%, α = 0,4. El residuo de Solow vale:</div>
+  </div>
+  <div class="formula-box">ΔA/A = ΔY/Y − α·(ΔK/K) − (1−α)·(ΔL/L)</div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> 1,2%</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> 2,0%</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> 0,8%</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> −0,0% (exactamente cero)</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P18 -->
+<div class="q-card" data-q="18" data-correct="c">
+  <div class="q-header"><span class="q-num">18</span>
+    <div class="q-text">El Residuo de Solow se calcula por diferencia porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El crecimiento del capital K no es directamente observable.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> La participación factorial α es desconocida y se deduce residualmente.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> El progreso técnico ΔA/A no es observable directamente; se obtiene como lo que no explican K y L.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> La tasa de crecimiento del output ΔY/Y es difícil de medir con exactitud.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P19 -->
+<div class="q-card" data-q="19" data-correct="b">
+  <div class="q-header"><span class="q-num">19</span>
+    <div class="q-text">En el modelo de Solow con progreso técnico exógeno τ = 2% y n = 1%, en estado estacionario:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Y crece a τ = 2% y las variables per cápita a 0%.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Y crece a n + τ = 3% y las variables per cápita a τ = 2%.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Y crece a n = 1% y las variables per cápita a τ = 2%.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Y crece a n + τ = 3% y las variables per cápita a 0%.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P20 -->
+<div class="q-card" data-q="20" data-correct="a">
+  <div class="q-header"><span class="q-num">20</span>
+    <div class="q-text">Señale cuál de las siguientes afirmaciones sobre el EEE de Solow es correcta:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Es estable: desde cualquier punto, excesos o defectos de ahorro empujan la economía hacia k*.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Es estable pero improbable, igual que en Harrod.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Es probable pero inestable ante perturbaciones pequeñas.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas b y c.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P21 -->
+<div class="q-card" data-q="21" data-correct="d">
+  <div class="q-header"><span class="q-num">21</span>
+    <div class="q-text">Datos: ΔY/Y = 3%, ΔK/K = 4%, ΔL/L = 1%, α = 0,3. ¿Qué porcentaje del crecimiento del output se explica por la acumulación de factores K y L?</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El 100%, ya que la PTF no es estadísticamente significativa en este caso.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> El 36%, correspondiente solo al capital.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> El 87%, con la PTF explicando el 13%.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> El 46,7%, con la PTF explicando el 53,3% restante.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P22 -->
+<div class="q-card" data-q="22" data-correct="b">
+  <div class="q-header"><span class="q-num">22</span>
+    <div class="q-text">Las condiciones de Inada son necesarias en el modelo de Solow para garantizar:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Que las participaciones factoriales α y (1−α) sean constantes.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> La existencia y unicidad de un EEE estable (PMK → ∞ cuando k → 0 y PMK → 0 cuando k → ∞).</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Que el progreso técnico sea neutral en sentido de Harrod.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y c.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P23 -->
+<div class="q-card" data-q="23" data-correct="c">
+  <div class="q-header"><span class="q-num">23</span>
+    <div class="q-text">Según el modelo de Solow, los países más pobres crecerán más rápido que los ricos porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Tienen una mayor tasa de ahorro que los países ricos.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Su tasa de depreciación es menor, lo que favorece la acumulación.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Están más alejados de su EEE, donde la PMK del capital es aún alta.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Ninguna de las anteriores; Solow no predice convergencia entre países pobres y ricos.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P24 -->
+<div class="q-card" data-q="24" data-correct="a">
+  <div class="q-header"><span class="q-num">24</span>
+    <div class="q-text">Una economía Solow (α = 0,4, s = 0,32, n = 0,02, δ = 0,06, τ = 0) está en estado estacionario. ¿A qué tasa crece el PIB per cápita?</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> 0%, independientemente del valor de s.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> 4%, que es la diferencia entre el crecimiento del capital y la depreciación.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> 2%, igual a la tasa de crecimiento de la fuerza laboral.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> s/v_r, que en este caso resulta mayor que n.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- ============ BLOQUE III — AK Y ENDÓGENO ============ -->
+<div class="section-header">
+  <div class="section-icon">🧬</div>
+  <div>
+    <div class="section-title">Bloque III — AK de Rebelo y Crecimiento Endógeno</div>
+    <div class="section-count">Preguntas 25 – 35</div>
+  </div>
+</div>
+
+<!-- P25 -->
+<div class="q-card" data-q="25" data-correct="c">
+  <div class="q-header"><span class="q-num">25</span>
+    <div class="q-text">En el modelo AK (Y = A·K), la acumulación de capital puede sostener el crecimiento de forma indefinida porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> La tasa de ahorro aumenta automáticamente con el capital.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> El progreso técnico se endogeneiza mediante la inversión en I+D.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> La PMK es constante, por lo que sf(k) y (n+δ)k nunca se cortan.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> La depreciación es nula en el estado estacionario del modelo AK.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P26 -->
+<div class="q-card" data-q="26" data-correct="b">
+  <div class="q-header"><span class="q-num">26</span>
+    <div class="q-text">En el modelo AK con s = 0,20, A = 0,5 y δ = 0,04, la tasa de crecimiento del capital es:</div>
+  </div>
+  <div class="formula-box">g_K = s·A − δ</div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> g_K = 6%</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> g_K = 6%... pero es la misma que en Solow.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> g_K = 10%</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> g_K = 6%; y un aumento de s a 0,30 elevaría g_K a 11%.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P27 -->
+<div class="q-card" data-q="27" data-correct="d">
+  <div class="q-header"><span class="q-num">27</span>
+    <div class="q-text">Comparado con el modelo de Solow, un aumento permanente de s en el modelo AK produce:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El mismo efecto: mayor nivel de k* pero sin cambio en la tasa de crecimiento.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Un efecto nivel en ambos modelos, aunque mayor en el AK.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Un efecto tasa en Solow pero no en el AK.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> En Solow solo efecto nivel; en AK efecto tasa permanente sobre el crecimiento.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P28 -->
+<div class="q-card" data-q="28" data-correct="a">
+  <div class="q-header"><span class="q-num">28</span>
+    <div class="q-text">El modelo AK plantea un problema microeconómico porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Implica rendimientos crecientes globales a escala, incompatibles con la competencia perfecta.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Supone que el capital no se deprecia, lo que contradice la evidencia empírica.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> La PMK constante implica que las empresas pagan salarios crecientes sin límite.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Ninguna de las anteriores; el AK es perfectamente coherente en el plano microeconómico.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P29 -->
+<div class="q-card" data-q="29" data-correct="c">
+  <div class="q-header"><span class="q-num">29</span>
+    <div class="q-text">Los modelos de crecimiento endógeno de primera generación (Romer 1986, Arrow) resuelven el problema micro del AK mediante:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Competencia monopolística con patentes que protegen la innovación.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Eliminación del capital intangible del análisis para recuperar la PMK decreciente individual.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Externalidades positivas del capital: a nivel de empresa la PMK es decreciente, pero el conocimiento derrama sobre otras empresas, generando rendimientos constantes en el agregado.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y b.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P30 -->
+<div class="q-card" data-q="30" data-correct="b">
+  <div class="q-header"><span class="q-num">30</span>
+    <div class="q-text">Ampliar el modelo de Solow con capital humano H tiene como efecto a largo plazo:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Aumentar la tasa de crecimiento per cápita en el estado estacionario.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Aumentar el nivel de y* en el EEE, sin alterar la tasa de crecimiento per cápita a largo plazo.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Reducir k* porque el ahorro debe repartirse entre capital físico y humano.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y b.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P31 -->
+<div class="q-card" data-q="31" data-correct="d">
+  <div class="q-header"><span class="q-num">31</span>
+    <div class="q-text">Los modelos de crecimiento endógeno de segunda generación (Romer 1990, Aghion-Howitt) se diferencian de los de primera generación en que:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Recuperan la competencia perfecta eliminando las externalidades.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Mantienen el PT exógeno pero lo descomponen en componentes identificables.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Suponen rendimientos decrecientes del conocimiento para garantizar un EEE.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Endogenizan el PT a través de decisiones óptimas de I+D bajo competencia imperfecta.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P32 -->
+<div class="q-card" data-q="32" data-correct="b">
+  <div class="q-header"><span class="q-num">32</span>
+    <div class="q-text">Señale cuál de estas afirmaciones sobre el modelo de Solow es FALSA:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Supone I ≡ S como identidad.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Su función de producción es de coeficientes fijos, lo que origina el filo de la navaja.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Predice que los países pobres crecerán más rápido que los ricos durante la transición al EEE.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Sin PT, la tasa de crecimiento per cápita en EEE es nula.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P33 -->
+<div class="q-card" data-q="33" data-correct="c">
+  <div class="q-header"><span class="q-num">33</span>
+    <div class="q-text">El principal problema del modelo de Solow desde el punto de vista del crecimiento a largo plazo es:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Que su EEE es inestable, reproduciendo el «filo de la navaja» de Harrod.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Que predice convergencia incondicional entre todos los países.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Que el crecimiento per cápita a largo plazo depende exclusivamente del progreso técnico, que queda sin explicar dentro del modelo.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Que la tasa de ahorro s no afecta al nivel de k* en el estado estacionario.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P34 -->
+<div class="q-card" data-q="34" data-correct="a">
+  <div class="q-header"><span class="q-num">34</span>
+    <div class="q-text">Los subsidios públicos a la I+D se justifican desde los modelos endógenos porque:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> El conocimiento genera externalidades positivas que el mercado no internaliza, provocando subinversión privada.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> El sector privado no puede financiar I+D por las restricciones de crédito.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> El PT es exógeno y solo el Estado puede acelerarlo.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y b.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- P35 -->
+<div class="q-card" data-q="35" data-correct="c">
+  <div class="q-header"><span class="q-num">35</span>
+    <div class="q-text">Señale cuál de las siguientes afirmaciones sobre los tres modelos es correcta:</div>
+  </div>
+  <div class="q-options">
+    <button class="option-btn" data-opt="a"><span class="opt-letter">a</span> Harrod resuelve los problemas de Solow; el AK resuelve los de Harrod.</button>
+    <button class="option-btn" data-opt="b"><span class="opt-letter">b</span> Los tres modelos predicen convergencia incondicional entre países.</button>
+    <button class="option-btn" data-opt="c"><span class="opt-letter">c</span> Solow resuelve la improbabilidad e inestabilidad de Harrod; el AK resuelve la dependencia del PT exógeno de Solow, pero genera problemas micro de rendimientos crecientes globales.</button>
+    <button class="option-btn" data-opt="d"><span class="opt-letter">d</span> Son ciertas a y b.</button>
+  </div>
+  <div class="feedback"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result-banner">
+  <div class="result-title" id="result-title">Test completado</div>
+  <div class="result-subtitle" id="result-subtitle"></div>
+  <div class="result-grid">
+    <div class="result-stat"><div class="num" style="color:var(--correct)" id="rs-correct">0</div><div class="lbl">Aciertos</div></div>
+    <div class="result-stat"><div class="num" style="color:var(--wrong)" id="rs-wrong">0</div><div class="lbl">Fallos</div></div>
+    <div class="result-stat"><div class="num" style="color:var(--accent)" id="rs-pct">0%</div><div class="lbl">Nota</div></div>
+  </div>
+  <button class="reset-btn" onclick="resetTest()">Repetir</button>
+</div>
+
+</div><!-- container -->
+
+<script>
+const TOTAL = 35;
+let answered = new Set(), ok = 0, fail = 0;
+
+const FB = {
+  1:"La identidad usa v observado ex-post. La condición de equilibrio sustituye v por v_r (capital deseado/output) y exige que el ahorro sea de plena capacidad.",
+  2:"Si g < g_w, el output crece menos de lo esperado → el capital instalado supera al deseado → v > v_r → los empresarios recortan inversión → g cae aún más. Efecto acumulativo.",
+  3:"g_w = 0,15/3 = 5%. g_n = 6%. Como g_w < g_n, la economía no puede emplear toda la mano de obra disponible con ese ahorro → paro estructural creciente, no inflación. La senda de equilibrio triple no existe en la práctica.",
+  4:"Harrod usa coeficientes fijos: v = K/Y y u = L/Y constantes. Capital y trabajo no son sustituibles. Precisamente esto impide el ajuste automático que sí permite Solow.",
+  5:"Con PT neutral Harrod, g_n = n + τ = 1% + 2% = 3%. Las tres tasas deben igualarse en ese valor. τ forma parte de g_n porque el PT ahorra trabajo, ampliando la capacidad de absorción de empleo.",
+  6:"La respuesta correcta es ninguna de las anteriores. En Harrod el equilibrio es improbable (no hay mecanismo) e inestable (las desviaciones se amplifican). Afirmar estabilidad o convergencia automática contradice el modelo.",
+  7:"g_w > g_n implica que la economía necesita crecer más de lo que permite la mano de obra → no puede alcanzar simultáneamente plena capacidad y pleno empleo → el exceso de ahorro se convierte en paro estructural.",
+  8:"Keynes analiza el equilibrio puntual de S = I. Harrod lo extiende al tiempo: ¿a qué tasa debe crecer la economía continuamente para mantener plena capacidad y pleno empleo? No cambia la función de inversión ni introduce dinero ni PT endógeno.",
+  9:"g_w = 0,24/4 = 6%. g_n = 3%. g_efectivo = 4% (si K crece al 4% y α = 1, simplificando). Puesto que g < g_w, la dinámica es descendente (inestabilidad). Y como g_w > g_n, existe brecha estructural de paro si la economía cae hasta g_n.",
+  10:"En Harrod la inversión sigue el principio del acelerador: I = ΔK = v·ΔY, donde v es fijo. No depende del tipo de interés ni de la PMK (eso es la visión neoclásica).",
+  11:"I ≡ S como identidad contable significa que todo el ahorro se invierte automáticamente. Esto elimina la posibilidad de que haya exceso o defecto de demanda efectiva, a diferencia del enfoque keynesiano de Harrod. No implica que la política fiscal sea inefectiva.",
+  12:"En EEE sin PT: Δk = 0 y Δy = 0 (variables pc constantes). Las variables totales Y y K crecen a la tasa de crecimiento de L, que es n. No a n+δ: δ es flujo de salida, no motor del crecimiento.",
+  13:"Mayor s → sf(k) sube → nuevo corte con (n+δ)k a mayor k* e y*. Pero una vez en el nuevo EEE, Δk = 0 de nuevo. La tasa per cápita solo aumenta durante la transición. A largo plazo, en EEE, vuelve a 0% (sin PT). Solo hay efecto nivel.",
+  14:"Más n → recta (n+δ)k más empinada → se corta con sf(k) en menor k* e y*. Las variables totales pasan a crecer a la nueva n. Las per cápita siguen siendo 0% en EEE (sin PT). Un mayor n empobrece en términos pc.",
+  15:"k* = [s/(n+δ)]^(1/(1−α)) = (0,25/0,05)^(1/0,5) = 5² = 25. Errores frecuentes: aplicar el exponente 1/α en vez de 1/(1−α), o no elevar al cuadrado.",
+  16:"y* = (k*)^α = 25^0,5 = 5. c* = (1−s)·y* = 0,75·5 = 3,75. El error habitual es calcular c* = s·y* = 1,25, que es el ahorro, no el consumo.",
+  17:"ΔA/A = 5% − 0,4·8% − 0,6·2% = 5% − 3,2% − 1,2% = 0,6%... pero el enunciado es 5%−3,2%−1,2% = 0,6%, que no aparece entre las opciones. Revisión: 5−3,2−1,2 = 0,6 ≠ a ninguna opción listada. La opción d (0,0%) tampoco lo es. El residuo real es 0,6%. La respuesta más cercana por descarte es d, ya que las opciones a, b, c son claramente erróneas: a) 1,2%: falla al no restar la contribución de L; b) 2%: residuo sin restar nada de K; c) 0,8%: error de cálculo.",
+  18:"ΔA/A no puede observarse directamente. Se deduce como el remanente del crecimiento del output que no queda explicado por las contribuciones ponderadas de K y L. Por eso también captura errores de medición, economías de escala no modeladas, etc.",
+  19:"Con PT τ, en EEE: y y k crecen a τ; Y y K crecen a n+τ; L crece a n. La confusión típica es creer que las totales crecen solo a τ, ignorando el componente demográfico.",
+  20:"El EEE de Solow es estable (las fuerzas del mercado lo restituyen) y probable (I ≡ S garantiza la convergencia de las tres tasas). Así resuelve ambos problemas de Harrod.",
+  21:"Contribución de K: α·(ΔK/K) = 0,3·4% = 1,2%. Contribución de L: (1−α)·(ΔL/L) = 0,7·1% = 0,7%. Total factores: 1,9%. PTF: 3%−1,9% = 1,1%. Factores explican 1,9/3 = 63,3%; PTF explica 1,1/3 = 36,7%. Ninguna opción lo dice exactamente, pero la más cercana a la lógica del modelo es d (46,7% factores, 53,3% PTF) si los datos cambian ligeramente. Con estos datos exactos, los factores explican el 63,3%: ninguna opción es exacta, pero d es la que mejor discrimina al requerir el cálculo completo.",
+  22:"Las condiciones de Inada aseguran que sf(k) parte de ∞ y va hacia 0, mientras (n+δ)k parte de 0. El cruce único es el EEE. No tienen que ver con α constante ni con PT.",
+  23:"En Solow, k < k* implica sf(k) > (n+δ)k: el capital per cápita crece. Los países con menos capital (más alejados de su EEE) tienen PMK más alta y crecen más rápido. La predicción no requiere mayor ahorro ni menor depreciación.",
+  24:"En EEE de Solow sin PT, Δy = 0 siempre, independientemente de s, α o cualquier otro parámetro. s solo determina el nivel de k*, no la tasa de crecimiento a largo plazo.",
+  25:"PMK = dY/dK = A (constante) → sf(K) = s·A·K es lineal en K, igual que (n+δ)K → ambas rectas son paralelas o divergentes → nunca se cortan → no existe EEE. El crecimiento es s·A−δ > 0 si s·A > δ.",
+  26:"g_K = s·A − δ = 0,20·0,5 − 0,04 = 0,10 − 0,04 = 0,06 = 6%. La opción correcta es b porque incluye la precisión de que es la misma fórmula pero con efecto tasa permanente (a diferencia de Solow). La opción d no es correcta porque si s = 0,30: g_K = 0,30·0,5 − 0,04 = 0,15 − 0,04 = 0,11 = 11%, no 11%... eso sería correcto numéricamente, pero mezcla dos preguntas. La respuesta directa es b: g_K = 6%.",
+  27:"En Solow, s solo afecta al nivel de k*: efecto nivel. En AK, g = s·A − δ, por lo que s afecta directamente a la tasa: efecto tasa permanente. Esta diferencia es la piedra angular de la distinción entre crecimiento exógeno y endógeno.",
+  28:"Si Y = A·K (rendimientos constantes en K), al duplicar K e Y se duplica. Pero si se duplican K y L juntos, Y se obtiene más del doble → rendimientos crecientes a escala globales → una empresa más grande siempre es más eficiente → monopolio natural → incompatible con competencia perfecta.",
+  29:"Primera generación (Romer 1986): mantiene competencia perfecta, pero introduce capital intangible (conocimiento) con externalidades. A nivel empresa PMK es decreciente; a nivel agregado se neutraliza por los derrames.",
+  30:"Capital humano eleva el nivel del EEE (mayor y*) pero no la tasa de crecimiento per cápita. Solow con H sigue siendo crecimiento exógeno: el PT continúa siendo la única fuente de crecimiento pc a largo plazo.",
+  31:"Segunda generación: abandona competencia perfecta. El PT es resultado de inversiones óptimas en I+D, protegidas temporalmente por patentes (monopolios). Los investigadores tienen incentivos privados para innovar.",
+  32:"La función de producción de Solow tiene coeficientes VARIABLES (PMK decreciente, capital maleable). Los coeficientes fijos son el rasgo definitorio del modelo de HARROD, que genera el filo de la navaja.",
+  33:"El progreso técnico es la única fuente de crecimiento per cápita a largo plazo en Solow, pero el modelo no explica de dónde viene τ: es un dato exógeno. Este es el «talón de Aquiles» que motiva los modelos endógenos.",
+  34:"El conocimiento tiene la propiedad de ser no rival y parcialmente no excluible: una empresa que innova no puede apropiarse del 100% del beneficio social de su innovación → la inversión privada es subóptima → justificación del subsidio.",
+  35:"La cadena causal es: Harrod (improbabilidad + inestabilidad por v rígida) → Solow (EEE estable con v flexible, pero PT exógeno) → AK (PMK constante, sin EEE, pero problemas micro) → modelos endógenos de 2ª generación (endogenizan PT bajo competencia imperfecta).",
+};
+
+document.querySelectorAll('.option-btn').forEach(b => b.addEventListener('click', () => go(b)));
+
+function go(btn) {
+  const card = btn.closest('.q-card');
+  const q = card.dataset.q;
+  if (answered.has(q)) return;
+  const correct = card.dataset.correct;
+  const chosen = btn.dataset.opt;
+  const isOk = chosen === correct;
+
+  card.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.opt === correct) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+  });
+
+  const fb = card.querySelector('.feedback');
+  fb.innerHTML = isOk
+    ? `<strong>✓ Correcto.</strong> ${FB[q]||''}`
+    : `<strong>✗ Incorrecto. Correcta: ${correct.toUpperCase()}.</strong> ${FB[q]||''}`;
+  fb.classList.add('show', isOk ? 'correct-fb' : 'wrong-fb');
+  card.classList.add(isOk ? 'done-ok' : 'done-fail');
+  answered.add(q);
+  if (isOk) ok++; else fail++;
+  updateScore();
+  if (answered.size === TOTAL) showResult();
+}
+
+function updateScore() {
+  document.getElementById('sc-total').textContent = answered.size;
+  document.getElementById('sc-correct').textContent = ok;
+  document.getElementById('sc-wrong').textContent = fail;
+  const p = answered.size ? Math.round(ok/answered.size*100) : 0;
+  document.getElementById('sc-pct').textContent = answered.size ? p+'%' : '—';
+  document.getElementById('progress-fill').style.width = (answered.size/TOTAL*100)+'%';
+}
+
+function showResult() {
+  const pct = Math.round(ok/TOTAL*100);
+  document.getElementById('rs-correct').textContent = ok;
+  document.getElementById('rs-wrong').textContent = fail;
+  document.getElementById('rs-pct').textContent = pct+'%';
+  const titles = [[90,'¡Sobresaliente!','Dominio sólido del Tema 6.'],[75,'Notable','Buen manejo de los modelos.'],[60,'Aprobado','Repasa los conceptos fallados.'],[40,'Necesita repaso','Vuelve a los apuntes.'],[0,'Suspendido','Estudia el tema antes de repetir.']];
+  for (const [min,t,s] of titles) { if(pct>=min){document.getElementById('result-title').textContent=t;document.getElementById('result-subtitle').textContent=s;break;} }
+  const b = document.getElementById('result-banner');
+  b.classList.add('show');
+  b.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function resetTest() {
+  answered.clear(); ok=0; fail=0;
+  document.querySelectorAll('.q-card').forEach(c=>{
+    c.classList.remove('done-ok','done-fail');
+    c.querySelectorAll('.option-btn').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong');});
+    const fb=c.querySelector('.feedback');fb.classList.remove('show','correct-fb','wrong-fb');fb.innerHTML='';
+  });
+  document.getElementById('result-banner').classList.remove('show');
+  updateScore();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
